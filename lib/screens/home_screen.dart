@@ -58,31 +58,31 @@ class _HomeScreenState extends State<HomeScreen> {
         title: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Transform.rotate(
-              angle: math.pi,
-              child: SvgPicture.asset(
-                'lib/assets/title_ornament.svg',
-                width: 24,
-                height: 28,
-                colorFilter: const ColorFilter.mode(
-                  AppColors.goldAccent,
-                  BlendMode.srcIn,
+            Transform.translate(
+              offset: const Offset(-10, 0),
+              child: Transform.rotate(
+                angle: math.pi,
+                child: SvgPicture.asset(
+                  'lib/assets/title_ornament.svg',
+                  width: 24,
+                  height: 28,
+                  colorFilter: const ColorFilter.mode(
+                    AppColors.goldAccent,
+                    BlendMode.srcIn,
+                  ),
                 ),
               ),
             ),
             const SizedBox(width: 12),
             
             /// تایتل اصلی
-            Transform.translate(
-              offset: const Offset(-10, 0),
-              child: const Text(
+            const Text(
                 'قرآن طبق تنزیل',
                 textDirection: TextDirection.rtl,
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w600,
                 ),
-              ),
             ),
             const SizedBox(width: 12),
             
