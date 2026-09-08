@@ -73,7 +73,36 @@ class _SurahDetailScreenState extends State<SurahDetailScreen> {
         title: Row(
           textDirection: TextDirection.rtl,
           mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
+            IconButton(
+              onPressed: widget.favoriteService == null
+                  ? null
+                  : () => widget.favoriteService!.toggle(surah.number),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(
+                minWidth: 36,
+                minHeight: 36,
+              ),
+              icon: Icon(
+                widget.favoriteService?.favoriteNumbers.contains(surah.number) ==
+                        true
+                    ? Icons.favorite
+                    : Icons.favorite_border,
+                color: AppColors.goldAccent,
+              ),
+              tooltip: 'افزودن به علاقه‌مندی‌ها',
+            ),
+            const SizedBox(width: 8),
+            Text(
+              surah.name,
+              textDirection: TextDirection.rtl,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(width: 8),
             Stack(
               alignment: Alignment.center,
               children: [
@@ -85,38 +114,12 @@ class _SurahDetailScreenState extends State<SurahDetailScreen> {
                 Text(
                   _toPersianNumber(surah.number),
                   style: const TextStyle(
-                    color: AppColors.textDark,
+                    color: Colors.white,
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
               ],
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                surah.name,
-                textDirection: TextDirection.rtl,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            IconButton(
-              onPressed: widget.favoriteService == null
-                  ? null
-                  : () => widget.favoriteService!.toggle(surah.number),
-              icon: Icon(
-                widget.favoriteService?.favoriteNumbers.contains(surah.number) ==
-                        true
-                    ? Icons.favorite
-                    : Icons.favorite_border,
-                color: AppColors.goldAccent,
-              ),
-              tooltip: 'افزودن به علاقه‌مندی‌ها',
             ),
           ],
         ),

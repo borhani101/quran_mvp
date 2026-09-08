@@ -39,6 +39,30 @@ class CustomBottomNav extends StatelessWidget {
                       label: 'علاقه‌مندی‌ها',
                     ),
                   ),
+                  Positioned(
+                    left: 0,
+                    top: -14,
+                    width: (MediaQuery.sizeOf(context).width - 92) / 2,
+                    child: _bubbleFor(index: 1),
+                  ),
+                  Positioned(
+                    right: 0,
+                    top: -14,
+                    width: (MediaQuery.sizeOf(context).width - 92) / 2,
+                    child: _bubbleFor(index: 2),
+                  ),
+                  Positioned(
+                    left: 0,
+                    top: 20,
+                    width: (MediaQuery.sizeOf(context).width - 92) / 2,
+                    child: _selectedIcon(index: 1, icon: Icons.favorite),
+                  ),
+                  Positioned(
+                    right: 0,
+                    top: 20,
+                    width: (MediaQuery.sizeOf(context).width - 92) / 2,
+                    child: _selectedIcon(index: 2, icon: Icons.bookmark),
+                  ),
                   const SizedBox(width: 92),
                   Expanded(
                     child: _item(
@@ -50,18 +74,6 @@ class CustomBottomNav extends StatelessWidget {
                 ],
               ),
             ),
-          ),
-          Positioned(
-            left: 0,
-            top: -14,
-            width: (MediaQuery.sizeOf(context).width - 92) / 2,
-            child: _bubbleFor(index: 1, icon: Icons.favorite),
-          ),
-          Positioned(
-            right: 0,
-            top: -14,
-            width: (MediaQuery.sizeOf(context).width - 92) / 2,
-            child: _bubbleFor(index: 2, icon: Icons.bookmark),
           ),
         ],
       ),
@@ -84,7 +96,7 @@ class CustomBottomNav extends StatelessWidget {
             Icon(
               icon,
               size: 27,
-              color: selected ? Colors.transparent : Colors.white70,
+              color: selected ? AppColors.goldAccent : Colors.white70,
             ),
             const SizedBox(height: 3),
             Text(
@@ -102,28 +114,30 @@ class CustomBottomNav extends StatelessWidget {
     );
   }
 
-  Widget _bubbleFor({required int index, required IconData icon}) {
+  Widget _bubbleFor({required int index}) {
     final selected = selectedIndex == index;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeOutBack,
       alignment: Alignment.topCenter,
-      height: selected ? 54 : 0,
-      child: selected
-          ? Container(
-              width: 54,
-              height: 54,
-              decoration: const BoxDecoration(
-                color: AppColors.bgCream,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                icon,
-                size: 27,
-                color: AppColors.goldDark,
-              ),
-            )
-          : const SizedBox.shrink(),
+      height: 54,
+      child: Container(
+        width: 54,
+        height: 54,
+        decoration: BoxDecoration(
+          color: selected ? AppColors.bgCream : Colors.transparent,
+          shape: BoxShape.circle,
+        ),
+      ),
+    );
+  }
+
+  Widget _selectedIcon({required int index, required IconData icon}) {
+    if (selectedIndex != index) {
+      return const SizedBox.shrink();
+    }
+    return Center(
+      child: Icon(icon, size: 27, color: AppColors.goldDark),
     );
   }
 }
