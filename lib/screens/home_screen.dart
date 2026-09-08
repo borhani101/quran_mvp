@@ -60,7 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
             mainAxisSize: MainAxisSize.min,
             textDirection: TextDirection.ltr,
             children: [
-              _titleOrnament(mirror: true),
+              _titleOrnament(isLeft: true),
               const SizedBox(width: 12),
               const Text(
                 'قرآن طبق تنزیل',
@@ -71,7 +71,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(width: 12),
-              _titleOrnament(mirror: false),
+              _titleOrnament(isLeft: false),
             ],
           ),
         ),
@@ -94,19 +94,30 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _titleOrnament({required bool mirror}) {
-    return Transform(
-      alignment: Alignment.center,
-      transform: Matrix4.diagonal3Values(mirror ? -1.0 : 1.0, 1.0, 1.0)
-        ..rotateZ(math.pi),
-      child: SvgPicture.asset(
-        'lib/assets/title_ornament.svg',
-        width: 24,
-        height: 28,
-        colorFilter: const ColorFilter.mode(
-          AppColors.goldAccent,
-          BlendMode.srcIn,
-        ),
+  Widget _titleOrnament({required bool isLeft}) {
+    final ornament = SvgPicture.asset(
+      'lib/assets/title_ornament.svg',
+      width: 24,
+      height: 28,
+      colorFilter: const ColorFilter.mode(
+        AppColors.goldAccent,
+        BlendMode.srcIn,
+      ),
+    );
+
+    if (isLeft) {
+      return Transform.rotate(
+        angle: math.pi,
+        child: ornament,
+      );
+    }
+
+    return Transform.rotate(
+      angle: math.pi,
+      child: Transform(
+        alignment: Alignment.center,
+        transform: Matrix4.diagonal3Values(-1, 1, 1),
+        child: ornament,
       ),
     );
   }
