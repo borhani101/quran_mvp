@@ -3,6 +3,7 @@ import '../models/ayah.dart';
 import '../models/surah.dart';
 import '../services/bookmark_service.dart';
 import '../services/quran_service.dart';
+import '../theme/app_colors.dart';
 import 'surah_detail_screen.dart';
 
 class BookmarksScreen extends StatelessWidget {
