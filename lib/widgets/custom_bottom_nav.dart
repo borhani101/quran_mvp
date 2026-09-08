@@ -12,10 +12,12 @@ class CustomBottomNav extends StatelessWidget {
   });
 
   static const double barHeight = 70;
+  static const double centerGap = 92;
 
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final sideWidth = (MediaQuery.sizeOf(context).width - centerGap) / 2;
 
     return SizedBox(
       height: barHeight + bottomInset,
@@ -33,46 +35,36 @@ class CustomBottomNav extends StatelessWidget {
                 textDirection: TextDirection.ltr,
                 children: [
                   Expanded(
-                    child: _item(
-                      index: 1,
-                      icon: Icons.favorite,
-                      label: 'علاقه‌مندی‌ها',
-                    ),
+                    child: _item(index: 1, label: 'علاقه‌مندی‌ها'),
                   ),
-                  Positioned(
-                    left: 0,
-                    top: -14,
-                    width: (MediaQuery.sizeOf(context).width - 92) / 2,
-                    child: _bubbleFor(index: 1),
-                  ),
-                  Positioned(
-                    right: 0,
-                    top: -14,
-                    width: (MediaQuery.sizeOf(context).width - 92) / 2,
-                    child: _bubbleFor(index: 2),
-                  ),
-                  Positioned(
-                    left: 0,
-                    top: 20,
-                    width: (MediaQuery.sizeOf(context).width - 92) / 2,
-                    child: _selectedIcon(index: 1, icon: Icons.favorite),
-                  ),
-                  Positioned(
-                    right: 0,
-                    top: 20,
-                    width: (MediaQuery.sizeOf(context).width - 92) / 2,
-                    child: _selectedIcon(index: 2, icon: Icons.bookmark),
-                  ),
-                  const SizedBox(width: 92),
+                  const SizedBox(width: centerGap),
                   Expanded(
-                    child: _item(
-                      index: 2,
-                      icon: Icons.bookmark_border,
-                      label: 'نشان‌شده‌ها',
-                    ),
+                    child: _item(index: 2, label: 'نشان‌شده‌ها'),
                   ),
                 ],
               ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            top: 0,
+            width: sideWidth,
+            height: barHeight,
+            child: _sideControl(
+              index: 1,
+              activeIcon: Icons.favorite,
+              inactiveIcon: Icons.favorite_border,
+            ),
+          ),
+          Positioned(
+            right: 0,
+            top: 0,
+            width: sideWidth,
+            height: barHeight,
+            child: _sideControl(
+              index: 2,
+              activeIcon: Icons.bookmark,
+              inactiveIcon: Icons.bookmark_border,
             ),
           ),
         ],
@@ -80,26 +72,17 @@ class CustomBottomNav extends StatelessWidget {
     );
   }
 
-  Widget _item({
-    required int index,
-    required IconData icon,
-    required String label,
-  }) {
+  Widget _item({required int index, required String label}) {
     final selected = selectedIndex == index;
     return InkWell(
       onTap: () => onTap(index),
       child: SizedBox(
         height: barHeight,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            Icon(
-              icon,
-              size: 27,
-              color: selected ? AppColors.goldAccent : Colors.white70,
-            ),
-            const SizedBox(height: 3),
-            Text(
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 7),
+            child: Text(
               label,
               textDirection: TextDirection.rtl,
               style: TextStyle(
@@ -107,37 +90,45 @@ class CustomBottomNav extends StatelessWidget {
                 fontSize: 11,
               ),
             ),
-            const SizedBox(height: 7),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _bubbleFor({required int index}) {
+  Widget _sideControl({
+    required int index,
+    required IconData activeIcon,
+    required IconData inactiveIcon,
+  }) {
     final selected = selectedIndex == index;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeOutBack,
-      alignment: Alignment.topCenter,
-      height: 54,
-      child: Container(
-        width: 54,
-        height: 54,
-        decoration: BoxDecoration(
-          color: selected ? AppColors.bgCream : Colors.transparent,
-          shape: BoxShape.circle,
-        ),
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: () => onTap(index),
+      child: Stack(
+        alignment: Alignment.topCenter,
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOutBack,
+            margin: const EdgeInsets.only(top: -1),
+            width: 54,
+            height: 54,
+            decoration: BoxDecoration(
+              color: selected ? AppColors.bgCream : Colors.transparent,
+              shape: BoxShape.circle,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 13),
+            child: Icon(
+              selected ? activeIcon : inactiveIcon,
+              size: 27,
+              color: selected ? AppColors.goldDark : Colors.white70,
+            ),
+          ),
+        ],
       ),
-    );
-  }
-
-  Widget _selectedIcon({required int index, required IconData icon}) {
-    if (selectedIndex != index) {
-      return const SizedBox.shrink();
-    }
-    return Center(
-      child: Icon(icon, size: 27, color: AppColors.goldDark),
     );
   }
 }

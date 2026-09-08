@@ -33,6 +33,7 @@ class _SurahDetailScreenState extends State<SurahDetailScreen> {
   @override
   void initState() {
     super.initState();
+
     /// ایجاد کلید برای هر آیه
     for (var i = 0; i < widget.surah.ayahs.length; i++) {
       _ayahKeys[i] = GlobalKey();
@@ -51,12 +52,15 @@ class _SurahDetailScreenState extends State<SurahDetailScreen> {
     if (key == null) return;
     final ctx = key.currentContext;
     if (ctx != null) {
-      await Scrollable.ensureVisible(ctx, alignment: 0.12, duration: const Duration(milliseconds: 300));
+      await Scrollable.ensureVisible(ctx,
+          alignment: 0.12, duration: const Duration(milliseconds: 300));
     } else {
       /// محاسبه حدودی
       final offset = (index * 120).toDouble();
-      _scrollController.animateTo(offset.clamp(0, _scrollController.position.maxScrollExtent),
-          duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
+      _scrollController.animateTo(
+          offset.clamp(0, _scrollController.position.maxScrollExtent),
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut);
     }
   }
 
@@ -69,120 +73,123 @@ class _SurahDetailScreenState extends State<SurahDetailScreen> {
         if (widget.bookmarkService != null) widget.bookmarkService!,
       ]),
       builder: (context, _) => Scaffold(
-      appBar: AppBar(
-        title: Row(
-          textDirection: TextDirection.rtl,
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              onPressed: widget.favoriteService == null
-                  ? null
-                  : () => widget.favoriteService!.toggle(surah.number),
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(
-                minWidth: 36,
-                minHeight: 36,
-              ),
-              icon: Icon(
-                widget.favoriteService?.favoriteNumbers.contains(surah.number) ==
-                        true
-                    ? Icons.favorite
-                    : Icons.favorite_border,
-                color: AppColors.goldAccent,
-              ),
-              tooltip: 'افزودن به علاقه‌مندی‌ها',
-            ),
-            const SizedBox(width: 8),
-            Text(
-              surah.name,
-              textDirection: TextDirection.rtl,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Stack(
-              alignment: Alignment.center,
+        appBar: AppBar(
+          title: const SizedBox.shrink(),
+          flexibleSpace: Center(
+            child: Row(
+              textDirection: TextDirection.ltr,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Image.asset(
-                  'lib/assets/numberSvg.png',
-                  width: 42,
-                  height: 42,
-                ),
-                Text(
-                  _toPersianNumber(surah.number),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
+                IconButton(
+                  onPressed: widget.favoriteService == null
+                      ? null
+                      : () => widget.favoriteService!.toggle(surah.number),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(
+                    minWidth: 36,
+                    minHeight: 36,
                   ),
+                  icon: Icon(
+                    widget.favoriteService?.favoriteNumbers
+                                .contains(surah.number) ==
+                            true
+                        ? Icons.favorite
+                        : Icons.favorite_border,
+                    color: AppColors.goldAccent,
+                  ),
+                  tooltip: 'افزودن به علاقه‌مندی‌ها',
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  surah.name,
+                  textDirection: TextDirection.rtl,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Image.asset(
+                      'lib/assets/numberSvg.png',
+                      width: 42,
+                      height: 42,
+                    ),
+                    Text(
+                      _toPersianNumber(surah.number),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
+          ),
         ),
-        centerTitle: true,
-      ),
-      body: ListView.builder(
-        controller: _scrollController,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        itemCount: surah.ayahs.length,
-        itemBuilder: (context, index) {
-          final ayah = surah.ayahs[index];
-          return Container(
-            key: _ayahKeys[index],
-            child: AyahTile(
-              ayah: ayah,
-              surahNumber: surah.number,
-              isBookmarked: widget.bookmarkService?.contains(
-                    surah.number,
-                    ayah.number,
-                  ) ==
-                  true,
-              onBookmarkToggle: widget.bookmarkService == null
-                  ? null
-                  : () => widget.bookmarkService!.toggle(
-                        surah.number,
-                        ayah.number,
-                      ),
-              onTap: () {
-                /// تپ روی آیه
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('سوره ${surah.name} — آیه ${ayah.number}', textDirection: TextDirection.rtl),
-                    duration: const Duration(milliseconds: 800),
-                  ),
-                );
-              },
-            ),
-          );
-        },
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(
-              builder: (_) => const HomeScreen(initialIndex: 0),
-            ),
-          );
-        },
-        backgroundColor: AppColors.goldDark,
-        foregroundColor: AppColors.bgCream,
-        child: const Icon(Icons.menu_book, size: 34),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      bottomNavigationBar: CustomBottomNav(
-        selectedIndex: 0,
-        onTap: (index) {
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(
-              builder: (_) => HomeScreen(initialIndex: index),
-            ),
-          );
-        },
-      ),
+        body: ListView.builder(
+          controller: _scrollController,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          itemCount: surah.ayahs.length,
+          itemBuilder: (context, index) {
+            final ayah = surah.ayahs[index];
+            return Container(
+              key: _ayahKeys[index],
+              child: AyahTile(
+                ayah: ayah,
+                surahNumber: surah.number,
+                isBookmarked: widget.bookmarkService?.contains(
+                      surah.number,
+                      ayah.number,
+                    ) ==
+                    true,
+                onBookmarkToggle: widget.bookmarkService == null
+                    ? null
+                    : () => widget.bookmarkService!.toggle(
+                          surah.number,
+                          ayah.number,
+                        ),
+                onTap: () {
+                  /// تپ روی آیه
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('سوره ${surah.name} — آیه ${ayah.number}',
+                          textDirection: TextDirection.rtl),
+                      duration: const Duration(milliseconds: 800),
+                    ),
+                  );
+                },
+              ),
+            );
+          },
+        ),
+        floatingActionButton: FloatingActionButton(
+          onPressed: () {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(
+                builder: (_) => const HomeScreen(initialIndex: 0),
+              ),
+            );
+          },
+          backgroundColor: AppColors.goldDark,
+          foregroundColor: AppColors.bgCream,
+          child: const Icon(Icons.menu_book, size: 34),
+        ),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+        bottomNavigationBar: CustomBottomNav(
+          selectedIndex: 0,
+          onTap: (index) {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(
+                builder: (_) => HomeScreen(initialIndex: index),
+              ),
+            );
+          },
+        ),
       ),
     );
   }
