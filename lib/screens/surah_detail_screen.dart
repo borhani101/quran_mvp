@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import '../models/surah.dart';
 import '../widgets/ayah_tile.dart';
 import '../theme/app_colors.dart';
@@ -132,41 +133,44 @@ class _SurahDetailScreenState extends State<SurahDetailScreen> {
             ),
           ),
         ),
-        body: ListView.builder(
-          controller: _scrollController,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          itemCount: surah.ayahs.length,
-          itemBuilder: (context, index) {
-            final ayah = surah.ayahs[index];
-            return Container(
-              key: _ayahKeys[index],
-              child: AyahTile(
-                ayah: ayah,
-                surahNumber: surah.number,
-                isBookmarked: widget.bookmarkService?.contains(
-                      surah.number,
-                      ayah.number,
-                    ) ==
-                    true,
-                onBookmarkToggle: widget.bookmarkService == null
-                    ? null
-                    : () => widget.bookmarkService!.toggle(
-                          surah.number,
-                          ayah.number,
-                        ),
-                onTap: () {
-                  /// تپ روی آیه
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('سوره ${surah.name} — آیه ${ayah.number}',
-                          textDirection: TextDirection.rtl),
-                      duration: const Duration(milliseconds: 800),
-                    ),
-                  );
-                },
-              ),
-            );
-          },
+        body: ScrollConfiguration(
+          behavior: const _SurahScrollBehavior(),
+          child: ListView.builder(
+            controller: _scrollController,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            itemCount: surah.ayahs.length,
+            itemBuilder: (context, index) {
+              final ayah = surah.ayahs[index];
+              return Container(
+                key: _ayahKeys[index],
+                child: AyahTile(
+                  ayah: ayah,
+                  surahNumber: surah.number,
+                  isBookmarked: widget.bookmarkService?.contains(
+                        surah.number,
+                        ayah.number,
+                      ) ==
+                      true,
+                  onBookmarkToggle: widget.bookmarkService == null
+                      ? null
+                      : () => widget.bookmarkService!.toggle(
+                            surah.number,
+                            ayah.number,
+                          ),
+                  onTap: () {
+                    /// تپ روی آیه
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('سوره ${surah.name} — آیه ${ayah.number}',
+                            textDirection: TextDirection.rtl),
+                        duration: const Duration(milliseconds: 800),
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
+          ),
         ),
         floatingActionButton: FloatingActionButton(
           onPressed: () {
@@ -209,4 +213,16 @@ class _SurahDetailScreenState extends State<SurahDetailScreen> {
     _scrollController.dispose();
     super.dispose();
   }
+}
+
+class _SurahScrollBehavior extends MaterialScrollBehavior {
+  const _SurahScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.stylus,
+        PointerDeviceKind.trackpad,
+      };
 }
