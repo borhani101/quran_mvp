@@ -31,18 +31,7 @@ class CustomBottomNav extends StatelessWidget {
             notchMargin: 8,
             child: SizedBox(
               height: barHeight,
-              child: Row(
-                textDirection: TextDirection.ltr,
-                children: [
-                  Expanded(
-                    child: _item(index: 1, label: 'علاقه‌مندی‌ها'),
-                  ),
-                  const SizedBox(width: centerGap),
-                  Expanded(
-                    child: _item(index: 2, label: 'نشان‌شده‌ها'),
-                  ),
-                ],
-              ),
+              child: const SizedBox.expand(),
             ),
           ),
           Positioned(
@@ -54,6 +43,7 @@ class CustomBottomNav extends StatelessWidget {
               index: 1,
               activeIcon: Icons.favorite,
               inactiveIcon: Icons.favorite_border,
+              label: 'علاقه‌مندی‌ها',
             ),
           ),
           Positioned(
@@ -65,33 +55,10 @@ class CustomBottomNav extends StatelessWidget {
               index: 2,
               activeIcon: Icons.bookmark,
               inactiveIcon: Icons.bookmark_border,
+              label: 'نشان‌شده‌ها',
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _item({required int index, required String label}) {
-    final selected = selectedIndex == index;
-    return InkWell(
-      onTap: () => onTap(index),
-      child: SizedBox(
-        height: barHeight,
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 7),
-            child: Text(
-              label,
-              textDirection: TextDirection.rtl,
-              style: TextStyle(
-                color: selected ? AppColors.goldAccent : Colors.white70,
-                fontSize: 11,
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -100,6 +67,7 @@ class CustomBottomNav extends StatelessWidget {
     required int index,
     required IconData activeIcon,
     required IconData inactiveIcon,
+    required String label,
   }) {
     final selected = selectedIndex == index;
     return GestureDetector(
@@ -123,10 +91,23 @@ class CustomBottomNav extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.only(top: 13),
-            child: Icon(
-              selected ? activeIcon : inactiveIcon,
-              size: 27,
-              color: selected ? AppColors.goldDark : Colors.white70,
+            child: Column(
+              children: [
+                Icon(
+                  selected ? activeIcon : inactiveIcon,
+                  size: 27,
+                  color: selected ? AppColors.goldDark : Colors.white70,
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  label,
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(
+                    color: selected ? AppColors.goldAccent : Colors.white70,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

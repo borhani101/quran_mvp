@@ -106,6 +106,7 @@ class _SurahDetailScreenState extends State<SurahDetailScreen> {
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
+                    color: AppColors.goldAccent,
                   ),
                 ),
                 const SizedBox(width: 6),
