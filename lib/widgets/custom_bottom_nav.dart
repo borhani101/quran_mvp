@@ -108,15 +108,17 @@ class CustomBottomNav extends StatelessWidget {
       child: Stack(
         alignment: Alignment.topCenter,
         children: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeOutBack,
-            margin: const EdgeInsets.only(top: -1),
-            width: 54,
-            height: 54,
-            decoration: BoxDecoration(
-              color: selected ? AppColors.bgCream : Colors.transparent,
-              shape: BoxShape.circle,
+          Transform.translate(
+            offset: const Offset(0, -14),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeOutBack,
+              width: 54,
+              height: 54,
+              decoration: BoxDecoration(
+                color: selected ? AppColors.bgCream : Colors.transparent,
+                shape: BoxShape.circle,
+              ),
             ),
           ),
           Padding(
