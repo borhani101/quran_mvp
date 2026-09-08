@@ -55,54 +55,25 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Transform.translate(
-              offset: const Offset(-10, 0),
-              child: Transform.rotate(
-                angle: math.pi,
-                child: SvgPicture.asset(
-                  'lib/assets/title_ornament.svg',
-                  width: 24,
-                  height: 28,
-                  colorFilter: const ColorFilter.mode(
-                    AppColors.goldAccent,
-                    BlendMode.srcIn,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            
-            /// تایتل اصلی
-            const Text(
+        title: Center(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            textDirection: TextDirection.ltr,
+            children: [
+              _titleOrnament(isLeft: true),
+              const SizedBox(width: 12),
+              const Text(
                 'قرآن طبق تنزیل',
                 textDirection: TextDirection.rtl,
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w600,
                 ),
-            ),
-            const SizedBox(width: 12),
-            
-            Transform.rotate(
-              angle: math.pi,
-              child: Transform(
-                alignment: Alignment.center,
-                transform: Matrix4.diagonal3Values(-1, 1, 1),
-                child: SvgPicture.asset(
-                  'lib/assets/title_ornament.svg',
-                  width: 24,
-                  height: 28,
-                  colorFilter: const ColorFilter.mode(
-                    AppColors.goldAccent,
-                    BlendMode.srcIn,
-                  ),
-                ),
               ),
-            ),
-          ],
+              const SizedBox(width: 12),
+              _titleOrnament(isLeft: false),
+            ],
+          ),
         ),
         centerTitle: true,
         elevation: 4,
@@ -119,6 +90,34 @@ class _HomeScreenState extends State<HomeScreen> {
       bottomNavigationBar: CustomBottomNav(
         selectedIndex: _selectedIndex,
         onTap: _onItemTapped,
+      ),
+    );
+  }
+
+  Widget _titleOrnament({required bool isLeft}) {
+    final ornament = SvgPicture.asset(
+      'lib/assets/title_ornament.svg',
+      width: 24,
+      height: 28,
+      colorFilter: const ColorFilter.mode(
+        AppColors.goldAccent,
+        BlendMode.srcIn,
+      ),
+    );
+
+    if (isLeft) {
+      return Transform.rotate(
+        angle: math.pi,
+        child: ornament,
+      );
+    }
+
+    return Transform.rotate(
+      angle: math.pi,
+      child: Transform(
+        alignment: Alignment.center,
+        transform: Matrix4.diagonal3Values(-1, 1, 1),
+        child: ornament,
       ),
     );
   }

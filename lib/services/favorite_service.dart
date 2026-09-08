@@ -4,10 +4,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 class FavoriteService extends ChangeNotifier {
   static const _storageKey = 'favorite_surah_numbers';
   final Set<int> _favoriteNumbers = {};
+  Future<void>? _loadFuture;
 
   Set<int> get favoriteNumbers => Set.unmodifiable(_favoriteNumbers);
 
   Future<void> load() async {
+    _loadFuture ??= _loadStoredFavorites();
+    await _loadFuture;
+  }
+
+  Future<void> _loadStoredFavorites() async {
     final preferences = await SharedPreferences.getInstance();
     _favoriteNumbers
       ..clear()
@@ -16,6 +22,7 @@ class FavoriteService extends ChangeNotifier {
   }
 
   Future<void> toggle(int surahNumber) async {
+    await load();
     if (_favoriteNumbers.contains(surahNumber)) {
       _favoriteNumbers.remove(surahNumber);
     } else {
