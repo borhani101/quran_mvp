@@ -59,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Transform.translate(
-              offset: const Offset(-10, 0),
+              offset: Offset.zero,
               child: Transform.rotate(
                 angle: math.pi,
                 child: SvgPicture.asset(
