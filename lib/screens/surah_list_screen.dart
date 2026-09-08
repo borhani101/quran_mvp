@@ -5,9 +5,18 @@ import '../widgets/surah_list_item.dart';
 import '../widgets/search_bar_widget.dart';
 import '../theme/app_colors.dart';
 import 'surah_detail_screen.dart';
+import '../services/favorite_service.dart';
+import '../services/bookmark_service.dart';
 
 class SurahListScreen extends StatefulWidget {
-  const SurahListScreen({super.key});
+  final FavoriteService favoriteService;
+  final BookmarkService? bookmarkService;
+
+  const SurahListScreen({
+    super.key,
+    required this.favoriteService,
+    this.bookmarkService,
+  });
 
   @override
   State<SurahListScreen> createState() => _SurahListScreenState();
@@ -41,6 +50,13 @@ class _SurahListScreenState extends State<SurahListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: widget.favoriteService,
+      builder: (context, _) => _buildContent(context),
+    );
+  }
+
+  Widget _buildContent(BuildContext context) {
     return FutureBuilder<List<Surah>>(
       future: _surahsFuture,
       builder: (context, snapshot) {
@@ -128,11 +144,19 @@ class _SurahListScreenState extends State<SurahListScreen> {
                         return SurahListItem(
                           surah: surah,
                           index: surah.number,
+                          isFavorite: widget.favoriteService.favoriteNumbers
+                              .contains(surah.number),
+                          onFavoriteToggle: () =>
+                              widget.favoriteService.toggle(surah.number),
                           onTap: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (_) =>
-                                    SurahDetailScreen(surah: surah),
+                                    SurahDetailScreen(
+                                      surah: surah,
+                                      favoriteService: widget.favoriteService,
+                                      bookmarkService: widget.bookmarkService,
+                                    ),
                               ),
                             );
                           },

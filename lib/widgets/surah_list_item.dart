@@ -7,12 +7,16 @@ class SurahListItem extends StatelessWidget {
   final Surah surah;
   final int index;
   final VoidCallback? onTap;
+  final bool isFavorite;
+  final VoidCallback? onFavoriteToggle;
 
   const SurahListItem({
     super.key,
     required this.surah,
     required this.index,
     this.onTap,
+    this.isFavorite = false,
+    this.onFavoriteToggle,
   });
 
   /// تبدیل عدد به ارقام فارسی
@@ -120,6 +124,39 @@ class SurahListItem extends StatelessWidget {
                         ),
                   ),
                 ],
+              ),
+            ),
+            Container(
+              width: 52,
+              decoration: BoxDecoration(
+                border: Border(
+                  right: BorderSide(color: AppColors.dividerColor),
+                ),
+              ),
+              child: Center(
+                child: Material(
+                  color: Colors.transparent,
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    onTap: onFavoriteToggle,
+                    customBorder: const CircleBorder(),
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Tooltip(
+                        message: isFavorite
+                            ? 'حذف از علاقه‌مندی‌ها'
+                            : 'افزودن به علاقه‌مندی‌ها',
+                        child: Icon(
+                          isFavorite ? Icons.favorite : Icons.favorite_border,
+                          color: isFavorite
+                              ? AppColors.goldDark
+                              : AppColors.textGrey,
+                          size: 22,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
           ],

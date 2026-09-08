@@ -1,12 +1,32 @@
 import 'package:flutter/material.dart';
 import '../models/ayah.dart';
+import '../theme/app_colors.dart';
 
 // یک ویجت ساده برای نمایش هر آیه
 class AyahTile extends StatelessWidget {
   final Ayah ayah;
   final VoidCallback? onTap;
+  final bool isBookmarked;
+  final VoidCallback? onBookmarkToggle;
+  final int? surahNumber;
 
-  const AyahTile({super.key, required this.ayah, this.onTap});
+  const AyahTile({
+    super.key,
+    required this.ayah,
+    this.onTap,
+    this.isBookmarked = false,
+    this.onBookmarkToggle,
+    this.surahNumber,
+  });
+
+  String _toPersianNumber(int number) {
+    const digits = '۰۱۲۳۴۵۶۷۸۹';
+    return number
+        .toString()
+        .split('')
+        .map((digit) => digits[int.parse(digit)])
+        .join();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,14 +49,39 @@ class AyahTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // شماره آیه
-            Align(
-              alignment: Alignment.centerRight,
-              child: Text(
-                'آیه ${ayah.number}',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey[700]),
-                textDirection: TextDirection.rtl,
-              ),
+            Row(
+              textDirection: TextDirection.rtl,
+              children: [
+                Text(
+                  'آیه ${_toPersianNumber(ayah.number)}',
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodySmall
+                      ?.copyWith(color: Colors.grey[700]),
+                  textDirection: TextDirection.rtl,
+                ),
+                const Spacer(),
+                IconButton(
+                  onPressed: onBookmarkToggle,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(
+                    minWidth: 32,
+                    minHeight: 32,
+                  ),
+                  icon: Icon(
+                    isBookmarked
+                        ? Icons.bookmark
+                        : Icons.bookmark_border,
+                    color: isBookmarked
+                        ? AppColors.goldDark
+                        : AppColors.textGrey,
+                    size: 22,
+                  ),
+                  tooltip: isBookmarked
+                      ? 'حذف نشان'
+                      : 'افزودن به نشان‌ها',
+                ),
+              ],
             ),
             const SizedBox(height: 6),
             // متن عربی

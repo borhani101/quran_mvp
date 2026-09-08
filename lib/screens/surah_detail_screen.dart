@@ -1,15 +1,26 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../models/surah.dart';
 import '../widgets/ayah_tile.dart';
 import '../theme/app_colors.dart';
+import '../services/bookmark_service.dart';
+import '../services/favorite_service.dart';
+import '../widgets/custom_bottom_nav.dart';
+import 'home_screen.dart';
 
 /// صفحه جزئیات سوره — می‌تواند روی آیه مشخصی اسکرول کند
 class SurahDetailScreen extends StatefulWidget {
   final Surah surah;
   final int? initialAyahIndex;
+  final FavoriteService? favoriteService;
+  final BookmarkService? bookmarkService;
 
-  const SurahDetailScreen({super.key, required this.surah, this.initialAyahIndex});
+  const SurahDetailScreen({
+    super.key,
+    required this.surah,
+    this.initialAyahIndex,
+    this.favoriteService,
+    this.bookmarkService,
+  });
 
   @override
   State<SurahDetailScreen> createState() => _SurahDetailScreenState();
@@ -52,59 +63,60 @@ class _SurahDetailScreenState extends State<SurahDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final surah = widget.surah;
-    return Scaffold(
+    return AnimatedBuilder(
+      animation: Listenable.merge([
+        if (widget.favoriteService != null) widget.favoriteService!,
+        if (widget.bookmarkService != null) widget.bookmarkService!,
+      ]),
+      builder: (context, _) => Scaffold(
       appBar: AppBar(
         title: Row(
           textDirection: TextDirection.rtl,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            /// طرح چپ
-            SvgPicture.asset(
-              'lib/assets/ornament_left.svg',
-              width: 18,
-              height: 22,
-              colorFilter: const ColorFilter.mode(
-                Colors.white,
-                BlendMode.srcIn,
-              ),
+            Stack(
+              alignment: Alignment.center,
+              children: [
+                Image.asset(
+                  'lib/assets/numberSvg.png',
+                  width: 42,
+                  height: 42,
+                ),
+                Text(
+                  _toPersianNumber(surah.number),
+                  style: const TextStyle(
+                    color: AppColors.textDark,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
             ),
             const SizedBox(width: 8),
-            
-            /// نام سوره و شماره
             Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    surah.name,
-                    textDirection: TextDirection.rtl,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  Text(
-                    'سوره ${surah.number}',
-                    textDirection: TextDirection.rtl,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                ],
+              child: Text(
+                surah.name,
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             const SizedBox(width: 8),
-            
-            /// طرح راست
-            SvgPicture.asset(
-              'lib/assets/ornament_right.svg',
-              width: 18,
-              height: 22,
-              colorFilter: const ColorFilter.mode(
-                Colors.white,
-                BlendMode.srcIn,
+            IconButton(
+              onPressed: widget.favoriteService == null
+                  ? null
+                  : () => widget.favoriteService!.toggle(surah.number),
+              icon: Icon(
+                widget.favoriteService?.favoriteNumbers.contains(surah.number) ==
+                        true
+                    ? Icons.favorite
+                    : Icons.favorite_border,
+                color: AppColors.goldAccent,
               ),
+              tooltip: 'افزودن به علاقه‌مندی‌ها',
             ),
           ],
         ),
@@ -120,6 +132,18 @@ class _SurahDetailScreenState extends State<SurahDetailScreen> {
             key: _ayahKeys[index],
             child: AyahTile(
               ayah: ayah,
+              surahNumber: surah.number,
+              isBookmarked: widget.bookmarkService?.contains(
+                    surah.number,
+                    ayah.number,
+                  ) ==
+                  true,
+              onBookmarkToggle: widget.bookmarkService == null
+                  ? null
+                  : () => widget.bookmarkService!.toggle(
+                        surah.number,
+                        ayah.number,
+                      ),
               onTap: () {
                 /// تپ روی آیه
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -133,7 +157,40 @@ class _SurahDetailScreenState extends State<SurahDetailScreen> {
           );
         },
       ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(
+              builder: (_) => const HomeScreen(initialIndex: 0),
+            ),
+          );
+        },
+        backgroundColor: AppColors.goldDark,
+        foregroundColor: AppColors.bgCream,
+        child: const Icon(Icons.menu_book, size: 34),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      bottomNavigationBar: CustomBottomNav(
+        selectedIndex: 0,
+        onTap: (index) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(
+              builder: (_) => HomeScreen(initialIndex: index),
+            ),
+          );
+        },
+      ),
+      ),
     );
+  }
+
+  String _toPersianNumber(int number) {
+    const digits = '۰۱۲۳۴۵۶۷۸۹';
+    return number
+        .toString()
+        .split('')
+        .map((digit) => digits[int.parse(digit)])
+        .join();
   }
 
   @override

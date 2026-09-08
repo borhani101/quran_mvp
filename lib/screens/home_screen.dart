@@ -3,12 +3,18 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'surah_list_screen.dart';
-import 'search_screen.dart';
+import 'favorites_screen.dart';
+import 'bookmarks_screen.dart';
+import '../services/favorite_service.dart';
+import '../services/bookmark_service.dart';
 import '../theme/app_colors.dart';
+import '../widgets/custom_bottom_nav.dart';
 
 /// صفحه اصلی با نوار پایین (tab-like) دو تب: سوره‌ها و جستجو
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final int initialIndex;
+
+  const HomeScreen({super.key, this.initialIndex = 0});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -16,17 +22,34 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
+  final FavoriteService _favoriteService = FavoriteService();
+  final BookmarkService _bookmarkService = BookmarkService();
 
-  static const List<Widget> _pages = <Widget>[
-    SurahListScreen(),
-    SearchScreen(),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _selectedIndex = widget.initialIndex;
+    _favoriteService.load();
+    _bookmarkService.load();
+  }
 
   void _onItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
     });
   }
+
+  List<Widget> get _pages => [
+        SurahListScreen(
+          favoriteService: _favoriteService,
+          bookmarkService: _bookmarkService,
+        ),
+        FavoritesScreen(
+          favoriteService: _favoriteService,
+          bookmarkService: _bookmarkService,
+        ),
+        BookmarksScreen(bookmarkService: _bookmarkService),
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -50,12 +73,15 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(width: 12),
             
             /// تایتل اصلی
-            const Text(
-              'قرآن طبق تنزیل',
-              textDirection: TextDirection.rtl,
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w600,
+            Transform.translate(
+              offset: const Offset(-10, 0),
+              child: const Text(
+                'قرآن طبق تنزیل',
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             const SizedBox(width: 12),
@@ -82,22 +108,17 @@ class _HomeScreenState extends State<HomeScreen> {
         elevation: 4,
       ),
       body: _pages[_selectedIndex],
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedIndex,
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _onItemTapped(0),
+        backgroundColor: AppColors.goldDark,
+        foregroundColor: AppColors.bgCream,
+        elevation: 6,
+        child: const Icon(Icons.menu_book, size: 34),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      bottomNavigationBar: CustomBottomNav(
+        selectedIndex: _selectedIndex,
         onTap: _onItemTapped,
-        useLegacyColorScheme: false,
-        selectedItemColor: AppColors.primaryDark,
-        unselectedItemColor: AppColors.textGrey,
-        items: const <BottomNavigationBarItem>[
-          BottomNavigationBarItem(
-            icon: Icon(Icons.menu_book),
-            label: 'قرآن',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.bookmark),
-            label: 'نشان‌ها',
-          ),
-        ],
       ),
     );
   }
