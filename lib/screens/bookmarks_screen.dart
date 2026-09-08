@@ -91,10 +91,33 @@ class BookmarksScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            '${item.surah.name} - آیه ${_toPersianNumber(item.ayah.number)}',
+                          Row(
                             textDirection: TextDirection.rtl,
-                            style: Theme.of(context).textTheme.titleMedium,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '${item.surah.name} - آیه ${_toPersianNumber(item.ayah.number)}',
+                                  textDirection: TextDirection.rtl,
+                                  style: Theme.of(context).textTheme.titleMedium,
+                                ),
+                              ),
+                              IconButton(
+                                onPressed: () => bookmarkService.toggle(
+                                  item.surah.number,
+                                  item.ayah.number,
+                                ),
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(
+                                  minWidth: 36,
+                                  minHeight: 36,
+                                ),
+                                icon: const Icon(
+                                  Icons.bookmark,
+                                  color: AppColors.goldDark,
+                                ),
+                                tooltip: 'حذف نشان',
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 8),
                           Text(

@@ -77,7 +77,7 @@ class CustomBottomNav extends StatelessWidget {
         alignment: Alignment.topCenter,
         children: [
           Transform.translate(
-            offset: const Offset(0, -14),
+            offset: const Offset(0, -10),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 300),
               curve: Curves.easeOutBack,
@@ -90,7 +90,7 @@ class CustomBottomNav extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(top: 13),
+            padding: const EdgeInsets.only(top: 7),
             child: Column(
               children: [
                 Icon(
