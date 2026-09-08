@@ -81,8 +81,8 @@ class CustomBottomNav extends StatelessWidget {
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 300),
               curve: Curves.easeOutBack,
-              width: 54,
-              height: 54,
+              width: 56,
+              height: 56,
               decoration: BoxDecoration(
                 color: selected ? AppColors.bgCream : Colors.transparent,
                 shape: BoxShape.circle,
@@ -90,7 +90,7 @@ class CustomBottomNav extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(top: 5),
+            padding: const EdgeInsets.only(top: 8),
             child: Column(
               children: [
                 Icon(
@@ -98,7 +98,7 @@ class CustomBottomNav extends StatelessWidget {
                   size: 27,
                   color: selected ? AppColors.goldDark : Colors.white70,
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: 6),
                 Text(
                   label,
                   textDirection: TextDirection.rtl,
