@@ -108,14 +108,6 @@ class _HomeScreenState extends State<HomeScreen> {
         elevation: 4,
       ),
       body: _pages[_selectedIndex],
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _onItemTapped(0),
-        backgroundColor: AppColors.goldDark,
-        foregroundColor: AppColors.bgCream,
-        elevation: 6,
-        child: const Icon(Icons.menu_book, size: 34),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: CustomBottomNav(
         selectedIndex: _selectedIndex,
         onTap: _onItemTapped,

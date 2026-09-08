@@ -11,54 +11,79 @@ class CustomBottomNav extends StatelessWidget {
     required this.onTap,
   });
 
-  static const double barHeight = 70;
-  static const double centerGap = 92;
-
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    final sideWidth = (MediaQuery.sizeOf(context).width - centerGap) / 2;
 
     return SizedBox(
-      height: barHeight + bottomInset,
+      height: 72 + bottomInset,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          BottomAppBar(
-            color: AppColors.primaryDark,
-            elevation: 8,
-            shape: const CircularNotchedRectangle(),
-            notchMargin: 8,
-            child: SizedBox(
-              height: barHeight,
-              child: const SizedBox.expand(),
+          Positioned.fill(
+            child: CustomPaint(painter: _NavBarPainter()),
+          ),
+          Positioned.fill(
+            child: Row(
+              textDirection: TextDirection.ltr,
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _sideControl(
+                  index: 1,
+                  activeIcon: Icons.favorite,
+                  inactiveIcon: Icons.favorite_border,
+                  label: 'علاقه‌مندی‌ها',
+                ),
+                const SizedBox(width: 80),
+                _sideControl(
+                  index: 2,
+                  activeIcon: Icons.bookmark,
+                  inactiveIcon: Icons.bookmark_border,
+                  label: 'نشان‌شده‌ها',
+                ),
+              ],
             ),
           ),
           Positioned(
+            top: -24,
             left: 0,
-            top: 0,
-            width: sideWidth,
-            height: barHeight,
-            child: _sideControl(
-              index: 1,
-              activeIcon: Icons.favorite,
-              inactiveIcon: Icons.favorite_border,
-              label: 'علاقه‌مندی‌ها',
-            ),
-          ),
-          Positioned(
             right: 0,
-            top: 0,
-            width: sideWidth,
-            height: barHeight,
-            child: _sideControl(
-              index: 2,
-              activeIcon: Icons.bookmark,
-              inactiveIcon: Icons.bookmark_border,
-              label: 'نشان‌شده‌ها',
-            ),
+            child: Center(child: _centerButton()),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _centerButton() {
+    final selected = selectedIndex == 0;
+    return GestureDetector(
+      onTap: () => onTap(0),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutBack,
+        width: 64,
+        height: 64,
+        decoration: BoxDecoration(
+          color: selected ? AppColors.goldDark : AppColors.primaryDark,
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: selected ? AppColors.goldAccent : AppColors.primaryLight,
+            width: 2.5,
+          ),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x4D000000),
+              blurRadius: 8,
+              offset: Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Icon(
+          selected ? Icons.menu_book : Icons.menu_book_outlined,
+          color: selected ? Colors.white : Colors.white70,
+          size: 28,
+        ),
       ),
     );
   }
@@ -73,45 +98,92 @@ class CustomBottomNav extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: () => onTap(index),
-      child: Stack(
-        alignment: Alignment.topCenter,
-        children: [
-          Transform.translate(
-            offset: const Offset(0, -10),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOutBack,
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: selected ? AppColors.bgCream : Colors.transparent,
-                shape: BoxShape.circle,
+      child: SizedBox(
+        width: 100,
+        height: 72,
+        child: Stack(
+          alignment: Alignment.topCenter,
+          children: [
+            Transform.translate(
+              offset: const Offset(0, -10),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOutBack,
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: selected ? AppColors.bgCream : Colors.transparent,
+                  shape: BoxShape.circle,
+                ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child: Column(
-              children: [
-                Icon(
-                  selected ? activeIcon : inactiveIcon,
-                  size: 27,
-                  color: selected ? AppColors.goldDark : Colors.white70,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  label,
-                  textDirection: TextDirection.rtl,
-                  style: TextStyle(
-                    color: selected ? AppColors.goldAccent : Colors.white70,
-                    fontSize: 11,
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Column(
+                children: [
+                  Icon(
+                    selected ? activeIcon : inactiveIcon,
+                    size: 27,
+                    color: selected ? AppColors.goldDark : Colors.white70,
                   ),
-                ),
-              ],
+                  const SizedBox(height: 10),
+                  Text(
+                    label,
+                    textDirection: TextDirection.rtl,
+                    style: TextStyle(
+                      color: selected ? AppColors.goldAccent : Colors.white70,
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
+}
+
+class _NavBarPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = AppColors.primaryDark
+      ..style = PaintingStyle.fill;
+    const radius = 16.0;
+    const notchRadius = 40.0;
+    final centerX = size.width / 2;
+    final path = Path()
+      ..moveTo(0, radius)
+      ..quadraticBezierTo(0, 0, radius, 0)
+      ..lineTo(centerX - notchRadius - 16, 0)
+      ..quadraticBezierTo(
+        centerX - notchRadius,
+        0,
+        centerX - notchRadius + 8,
+        notchRadius * 0.6,
+      )
+      ..quadraticBezierTo(
+        centerX,
+        notchRadius * 1.1,
+        centerX + notchRadius - 8,
+        notchRadius * 0.6,
+      )
+      ..quadraticBezierTo(
+        centerX + notchRadius,
+        0,
+        centerX + notchRadius + 16,
+        0,
+      )
+      ..lineTo(size.width - radius, 0)
+      ..quadraticBezierTo(size.width, 0, size.width, radius)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _NavBarPainter oldDelegate) => false;
 }
