@@ -11,6 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.2
+  flutter_svg: ^2.0.0
   shared_preferences: ^2.5.3
 
 flutter:
@@ -18,22 +19,9 @@ flutter:
 
   assets:
     - assets/data/quran.json
-    - assets/images/quran_badge.png
-    - assets/images/ornament.png
-
-  fonts:
-    - family: NotoNaskhArabic
-      fonts:
-        - asset: assets/fonts/NotoNaskhArabic-Regular.ttf
-        - asset: assets/fonts/NotoNaskhArabic-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/NotoNaskhArabic-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/NotoNaskhArabic-Bold.ttf
-          weight: 700
-
-    - family: Amiri
-      fonts:
-        - asset: assets/fonts/Amiri-Regular.ttf
-        - asset: assets/fonts/Amiri-Bold.ttf
-          weight: 700
+    - lib/assets/ornament_left.svg
+    - lib/assets/ornament_right.svg
+    - lib/assets/surah_frame.svg
+    - lib/assets/surah_number_frame.svg
+    - lib/assets/title_ornament.svg
+    - lib/assets/numberSvg.png

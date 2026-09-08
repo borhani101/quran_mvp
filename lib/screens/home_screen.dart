@@ -1,86 +1,124 @@
-import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
-import 'bookmarks_screen.dart';
-import 'search_screen.dart';
-import 'surah_list_screen.dart';
+import 'dart:math' as math;
 
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'surah_list_screen.dart';
+import 'favorites_screen.dart';
+import 'bookmarks_screen.dart';
+import '../services/favorite_service.dart';
+import '../services/bookmark_service.dart';
+import '../theme/app_colors.dart';
+import '../widgets/custom_bottom_nav.dart';
+
+/// صفحه اصلی با نوار پایین (tab-like) دو تب: سوره‌ها و جستجو
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final int initialIndex;
+
+  const HomeScreen({super.key, this.initialIndex = 0});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _currentIndex = 0;
+  int _selectedIndex = 0;
+  final FavoriteService _favoriteService = FavoriteService();
+  final BookmarkService _bookmarkService = BookmarkService();
 
-  final List<Widget> _screens = const [
-    SurahListScreen(),
-    SearchScreen(),
-    BookmarksScreen(),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _selectedIndex = widget.initialIndex;
+    _favoriteService.load();
+    _bookmarkService.load();
+  }
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  List<Widget> get _pages => [
+        SurahListScreen(
+          favoriteService: _favoriteService,
+          bookmarkService: _bookmarkService,
+        ),
+        FavoritesScreen(
+          favoriteService: _favoriteService,
+          bookmarkService: _bookmarkService,
+        ),
+        BookmarksScreen(bookmarkService: _bookmarkService),
+      ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _screens,
-      ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: AppColors.bottomBarBg,
-          border: Border(top: BorderSide(color: AppColors.borderLight.withValues(alpha:0.6), width: 1)),
-        ),
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 24),
-        child: SafeArea(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _buildNavItem(0, Icons.menu_book_rounded, 'قرآن'),
-              _buildNavItem(1, Icons.search_rounded, 'جستجو'),
-              _buildNavItem(2, Icons.bookmark_rounded, 'نشان‌ها'),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNavItem(int index, IconData icon, String label) {
-    final isSelected = _currentIndex == index;
-    return GestureDetector(
-      onTap: () => setState(() => _currentIndex = index),
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primaryGreen : Colors.transparent,
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: Row(
+      appBar: AppBar(
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              icon,
-              color: isSelected ? Colors.white : AppColors.textMuted,
-              size: 22,
-            ),
-            if (isSelected) ...[
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: const TextStyle(
-                  fontFamily: 'NotoNaskhArabic',
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 13,
+            Transform.translate(
+              offset: const Offset(-10, 0),
+              child: Transform.rotate(
+                angle: math.pi,
+                child: SvgPicture.asset(
+                  'lib/assets/title_ornament.svg',
+                  width: 24,
+                  height: 28,
+                  colorFilter: const ColorFilter.mode(
+                    AppColors.goldAccent,
+                    BlendMode.srcIn,
+                  ),
                 ),
               ),
-            ],
+            ),
+            const SizedBox(width: 12),
+            
+            /// تایتل اصلی
+            const Text(
+                'قرآن طبق تنزیل',
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w600,
+                ),
+            ),
+            const SizedBox(width: 12),
+            
+            Transform.rotate(
+              angle: math.pi,
+              child: Transform(
+                alignment: Alignment.center,
+                transform: Matrix4.diagonal3Values(-1, 1, 1),
+                child: SvgPicture.asset(
+                  'lib/assets/title_ornament.svg',
+                  width: 24,
+                  height: 28,
+                  colorFilter: const ColorFilter.mode(
+                    AppColors.goldAccent,
+                    BlendMode.srcIn,
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
+        centerTitle: true,
+        elevation: 4,
+      ),
+      body: _pages[_selectedIndex],
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _onItemTapped(0),
+        backgroundColor: AppColors.goldDark,
+        foregroundColor: AppColors.bgCream,
+        elevation: 6,
+        child: const Icon(Icons.menu_book, size: 34),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      bottomNavigationBar: CustomBottomNav(
+        selectedIndex: _selectedIndex,
+        onTap: _onItemTapped,
       ),
     );
   }

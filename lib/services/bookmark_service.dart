@@ -1,49 +1,49 @@
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class BookmarkService {
-  static const String _bookmarkKey = 'bookmarked_ayahs';
+class BookmarkService extends ChangeNotifier {
+  static const _storageKey = 'bookmarked_ayah_keys';
+  final Set<String> _bookmarkedKeys = {};
 
-  static Future<List<String>> getBookmarks() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getStringList(_bookmarkKey) ?? [];
+  bool contains(int surahNumber, int ayahNumber) =>
+      _bookmarkedKeys.contains('$surahNumber:$ayahNumber');
+
+  List<BookmarkEntry> get bookmarks {
+    return _bookmarkedKeys.map((key) {
+      final parts = key.split(':');
+      return BookmarkEntry(
+        surahNumber: int.parse(parts[0]),
+        ayahNumber: int.parse(parts[1]),
+      );
+    }).toList();
   }
 
-  static Future<bool> isBookmarked([int? surahId, int? ayahId]) async {
-    if (surahId == null || ayahId == null) return false;
-    final bookmarks = await getBookmarks();
-    return bookmarks.contains('$surahId:$ayahId');
+  Future<void> load() async {
+    final preferences = await SharedPreferences.getInstance();
+    _bookmarkedKeys
+      ..clear()
+      ..addAll(preferences.getStringList(_storageKey) ?? []);
+    notifyListeners();
   }
 
-  static Future<void> addBookmark([int? surahId, int? ayahId]) async {
-    if (surahId == null || ayahId == null) return;
-    final prefs = await SharedPreferences.getInstance();
-    final bookmarks = await getBookmarks();
-    final key = '$surahId:$ayahId';
-    if (!bookmarks.contains(key)) {
-      bookmarks.add(key);
-      await prefs.setStringList(_bookmarkKey, bookmarks);
+  Future<void> toggle(int surahNumber, int ayahNumber) async {
+    final key = '$surahNumber:$ayahNumber';
+    if (!_bookmarkedKeys.add(key)) {
+      _bookmarkedKeys.remove(key);
     }
-  }
+    notifyListeners();
 
-  static Future<void> removeBookmark([int? surahId, int? ayahId]) async {
-    if (surahId == null || ayahId == null) return;
-    final prefs = await SharedPreferences.getInstance();
-    final bookmarks = await getBookmarks();
-    final key = '$surahId:$ayahId';
-    if (bookmarks.contains(key)) {
-      bookmarks.remove(key);
-      await prefs.setStringList(_bookmarkKey, bookmarks);
-    }
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setStringList(_storageKey, _bookmarkedKeys.toList());
   }
+}
 
-  static Future<bool> toggleBookmark(int surahId, int ayahId) async {
-    final isMarked = await isBookmarked(surahId, ayahId);
-    if (isMarked) {
-      await removeBookmark(surahId, ayahId);
-      return false;
-    } else {
-      await addBookmark(surahId, ayahId);
-      return true;
-    }
-  }
+class BookmarkEntry {
+  final int surahNumber;
+  final int ayahNumber;
+
+  const BookmarkEntry({
+    required this.surahNumber,
+    required this.ayahNumber,
+  });
 }
