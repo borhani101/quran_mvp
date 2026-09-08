@@ -90,7 +90,7 @@ class CustomBottomNav extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(top: 7),
+            padding: const EdgeInsets.only(top: 11),
             child: Column(
               children: [
                 Icon(
