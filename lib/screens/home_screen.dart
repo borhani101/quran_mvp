@@ -55,24 +55,33 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Center(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            textDirection: TextDirection.ltr,
-            children: [
-              _titleOrnament(isLeft: true),
-              const SizedBox(width: 12),
-              const Text(
-                'قرآن طبق تنزیل',
-                textDirection: TextDirection.rtl,
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w600,
+        title: SizedBox(
+          width: double.infinity,
+          child: Center(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              textDirection: TextDirection.ltr,
+              children: [
+                SizedBox(
+                  width: 24,
+                  child: _titleOrnament(isLeft: true),
                 ),
-              ),
-              const SizedBox(width: 12),
-              _titleOrnament(isLeft: false),
-            ],
+                const SizedBox(width: 12),
+                const Text(
+                  'قرآن طبق تنزیل',
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                SizedBox(
+                  width: 24,
+                  child: _titleOrnament(isLeft: false),
+                ),
+              ],
+            ),
           ),
         ),
         centerTitle: true,
