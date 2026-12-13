@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'screens/home_screen.dart';
 import 'theme/app_theme.dart';
+import 'screens/splash_screen.dart';
 
 void main() {
   runApp(const QuranApp());
@@ -16,9 +16,9 @@ class QuranApp extends StatelessWidget {
       textDirection: TextDirection.rtl,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'قرآن MVP',
+        title: 'قرآن طبق تنزیل',
         theme: AppTheme.lightTheme,
-        home: const HomeScreen(),
+        home: const SplashScreen(),
         // locale: const Locale('fa'), // می‌توانید فعال کنید در صورت نیاز
       ),
     );

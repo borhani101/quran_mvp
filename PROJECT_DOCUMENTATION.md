@@ -12,9 +12,10 @@
 1. [Architecture & State Management](#architecture)
 2. [Design System & Theme](#design-system)
 3. [Data Model](#data-model)
-4. [Component Hierarchy](#components)
-5. [Directory Structure](#directory-structure)
-6. [Next Steps / Roadmap](#roadmap)
+4. [Search Behavior](#search)
+5. [Component Hierarchy](#components)
+6. [Directory Structure](#directory-structure)
+7. [Next Steps / Roadmap](#roadmap)
 
 ---
 
@@ -141,12 +142,32 @@ class Ayah {
 
 ---
 
+## <a name="search"></a>🔎 Search Behavior
+
+- The app opens with the portrait artwork at `assets/images/splash-quran.png` and
+  automatically navigates to the home screen after two seconds.
+- A single inline search control appears above the surah list. Its segmented
+  selector switches between **سوره‌ها** and **آیه‌ها و معانی**; there is no
+  separate app-bar search action or duplicate green search field.
+- Surah mode searches Arabic and Persian surah names. The existing surah-list
+  filter uses the same normalization rules.
+- Ayah mode searches both Arabic ayah text and Persian translation.
+- Both modes ignore Arabic vowel marks (fatha, kasra, damma and related marks),
+  Quranic annotation marks, and tatweel. Common Arabic/Persian variants such as
+  `ي/ی`, `ك/ک`, and alef forms are normalized before matching.
+- Search results remain tappable: surah results open the surah, while ayah
+  results open the surah at the matching ayah. Switching back to surah mode
+  restores the complete surah list when the query is empty.
+- Automated coverage is in `test/quran_search_test.dart` and
+  `test/widget_test.dart`.
+
+---
+
 ## <a name="components"></a>🧩 Component Hierarchy
 
 ### صفحات (Screens):
 1. **HomeScreen** - صفحه اصلی با دو tab
 2. **SurahListScreen** - لیست سوره‌ها
-3. **SearchScreen** - صفحه جستجو
 4. **SurahDetailScreen** - صفحه جزئیات سوره
 
 ### ویجت‌های سفارشی (Custom Widgets):
@@ -183,8 +204,7 @@ lib/
 │   └── quran_service.dart        # سرویس قرآن
 ├── screens/
 │   ├── home_screen.dart          # صفحه اصلی
-│   ├── surah_list_screen.dart    # لیست سوره‌ها
-│   ├── search_screen.dart        # صفحه جستجو
+│   ├── surah_list_screen.dart    # فهرست سوره‌ها و جستجوی یکپارچه
 │   └── surah_detail_screen.dart  # جزئیات سوره
 ├── widgets/
 │   ├── surah_card.dart           # کارت سوره
@@ -208,7 +228,7 @@ assets/
 - ✅ Theme & Design System
 - ✅ Data Models
 - ✅ UI Components (SurahCard, SearchBar)
-- ⏳ **TODO:** تکمیل صفحه SearchScreen و هماهنگی با SurahCard
+- ✅ جستجوی یکپارچهٔ سوره‌ها، آیات و معانی بالای فهرست سوره‌ها
 
 ### Phase 2 (بعدی):
 - [ ] **Bookmarks Feature**

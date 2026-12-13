@@ -43,7 +43,7 @@ class SurahListItem extends StatelessWidget {
   }
 
   String _displayInfoInPersian() {
-    return '${surah.revelationPlace} · ${_toPersianNumber(surah.verseCount)} آیه';
+    return '${_toPersianNumber(surah.verseCount)} آیه';
   }
 
   @override
@@ -114,6 +114,7 @@ class SurahListItem extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
+
                   /// نوع و تعداد آیات
                   Text(
                     _displayInfoInPersian(),
